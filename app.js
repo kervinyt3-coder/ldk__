@@ -302,8 +302,13 @@ async function saveSettings(){
 }
 function renderFridaySeal(){
  const enabled=data.fridayModeEnabled!==false;
- $("fridaySealStatus").textContent=enabled?"The seal is intact. Friday Mode is active.":"The seal is broken. Friday Mode is disabled.";
+ const isFriday=new Date().getDay()===5;
+ $("fridaySealStatus").textContent=enabled
+  ?(isFriday?"The seal is intact. Friday Mode is active. You may break it today.":"The seal is intact. Breaking it is available on Fridays only.")
+  :"The seal is broken. Friday Mode is disabled.";
  $("fridaySealButton").textContent=enabled?"Break the seal":"Restore Friday Mode";
+ $("fridaySealButton").disabled=enabled&&!isFriday;
+ $("fridaySealButton").title=enabled&&!isFriday?"You can only break the seal on Friday.":"";
  $("fridaySealButton").classList.toggle("danger",enabled);
 }
 function requestFridayModeChange(){
@@ -311,10 +316,20 @@ function requestFridayModeChange(){
   if(!confirm("Restore the Friday seal and protect your Friday evenings again?"))return;
   snapshot();data.fridayModeEnabled=true;saveChange();return;
  }
+ if(new Date().getDay()!==5){
+  alert("The seal can only be broken on Friday.");
+  return;
+ }
  $("sealModal").hidden=false;
 }
 function cancelFridaySeal(){$("sealModal").hidden=true}
 async function confirmFridaySeal(){
+ if(new Date().getDay()!==5){
+  $("sealModal").hidden=true;
+  renderFridaySeal();
+  alert("The seal can only be broken on Friday.");
+  return;
+ }
  snapshot();data.fridayModeEnabled=false;$("sealModal").hidden=true;await saveChange();renderFridaySeal();
 }
 function renderWidgets(){
