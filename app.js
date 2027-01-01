@@ -537,7 +537,21 @@ async function saveQuickAssignment(){
  snapshot();data.assignments.push({id:crypto.randomUUID(),subject:$("quickSubject").value,term:data.term,name,max:1,score:null,due:$("quickDate").value});
  $("quickName").value="";$("quickDate").value="";closeQuickAssignment();await saveChange();
 }
-function updateConnection(){const el=$("connectionStatus");if(el)el.textContent=navigator.onLine?"● Online":"● Offline"}
+function updateConnection(){const el=$("connectionStatus");if(el){el.textContent=navigator.onLine?"● Online":"● Offline";el.title=navigator.onLine?"Internet connection available":"No internet connection";el.classList.toggle("is-offline",!navigator.onLine);}if(typeof checkOfflineReadiness==="function")checkOfflineReadiness();}
+ async function checkOfflineReadiness(){
+  const summary=$("offlineSummary"),badge=$("offlineBadge"),checks=$("offlineChecks");if(!summary||!badge||!checks)return;
+  const required=["./","./index.html","./styles.css","./app.js","./focus3.js","./library.js","./manifest.json"];
+  let cached=0,controlled=!!navigator.serviceWorker?.controller,storageText="Unavailable",storageOK=false;
+  try{for(const file of required){if(await caches.match(new URL(file,location.href).href))cached++;}}catch(error){}
+  try{if(navigator.storage?.estimate){const e=await navigator.storage.estimate(),used=e.usage||0,quota=e.quota||0;storageText=quota?Math.round(used/1048576)+" MB used · "+Math.round(quota/1048576)+" MB quota":"Estimate unavailable";storageOK=!!quota&&used<quota*.9;}}catch(error){}
+  const ready=controlled&&cached===required.length;
+  const rows=[["Internet",navigator.onLine?"Connected":"Offline",navigator.onLine],["Offline app control",controlled?"Service worker active":"Waiting for service worker",controlled],["Core files cached",cached+" of "+required.length+" available",cached===required.length],["Local storage",storageText,storageOK]];
+  checks.innerHTML=rows.map(([l,v,ok])=>'<div class="offline-check"><span class="check-dot '+(ok?"good":"pending")+'"></span><span>'+l+'</span><b>'+v+'</b></div>').join("");
+  summary.textContent=ready?"Core app files are cached and ready for offline use. Saved library files remain on this device.":"Offline setup is not fully confirmed yet. Open the app online and check again.";
+  badge.textContent=ready?"Ready":"Needs check";badge.className="status-pill "+(ready?"ready":"pending");
+ }
+ window.addEventListener("online",updateConnection);window.addEventListener("offline",updateConnection);
+ if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("controllerchange",updateConnection);
 window.addEventListener("online",updateConnection);window.addEventListener("offline",updateConnection);
 if("serviceWorker" in navigator && location.protocol!=="file:"){
  window.addEventListener("load",async()=>{
