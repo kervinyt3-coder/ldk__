@@ -1,4 +1,4 @@
-const CACHE="ldk-study-v7-friday-only";
+const CACHE="ldk-study-v8-friday-visibility";
 const FILES=["./","./index.html","./styles.css","./app.js","./focus3.js","./library.js","./manifest.json","./assets/ldk-mark.svg"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
