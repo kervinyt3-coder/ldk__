@@ -171,8 +171,11 @@ function renderAll(){
  const m=mode();
  const msg=m==="friday"?"You got nothin' to do here. Enjoy your evening!":m==="weekend"?"Weekend Revision Mode · Intensive revision. Prioritise exam subjects and weaker areas.":"School Revision Mode · Review today's classes and prepare for tomorrow.";
  $("modeMessage").textContent=msg;
- $("fridayHero").hidden=m!=="friday";
- $("normalDashboard").hidden=m==="friday";
+ const isFridayEvening=now.getDay()===5&&now.getHours()>=17&&data.fridayModeEnabled!==false;
+ document.body.classList.toggle("friday",isFridayEvening);
+ $("fridayHero").hidden=!isFridayEvening;
+ $("fridayHero").style.display=isFridayEvening?"flex":"none";
+ $("normalDashboard").hidden=isFridayEvening;
  $("completeDayButton").disabled=!!data.completedDays[key()];
  $("completionStatus").textContent=data.completedDays[key()]?"Today's programme marked complete.":"Not marked complete yet.";
 
