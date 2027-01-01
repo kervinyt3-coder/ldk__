@@ -118,7 +118,7 @@ function guideTextbookQuestion(){
  ];
  let found=commands.find(c=>c.words.some(w=>q.includes(w)));
  if(!found)found={name:"Open-ended question",meaning:"The question does not contain a common command word. Break it into its topic, task and expected evidence before answering.",steps:["Underline the main topic or concept.","Circle what the question asks you to do.","Recall the relevant rule, fact, formula or example.","Build the answer in short, logical points."]};
- const complexity=(question.length>180?1:0)+(q.split(/\\b(and|also|then|whereas|while)\\b/).length>3?1:0)+(commands.filter(c=>c.words.some(w=>q.includes(w))).length>1?1:0);
+ const complexity=(question.length>180?1:0)+(q.split(/\b(and|also|then|whereas|while)\b/).length>3?1:0)+(commands.filter(c=>c.words.some(w=>q.includes(w))).length>1?1:0);
  const level=complexity>=2?"Multi-part / challenging":complexity===1?"Needs careful unpacking":"Standard question";
  out.innerHTML='<div class="helper-result-top"><span class="status-pill">'+level+'</span><span class="helper-command">'+found.name+'</span></div><h4>What it is asking</h4><p>'+escapeLibrary(found.meaning)+'</p><h4>A good way to approach it</h4><ol>'+found.steps.map(s=>'<li>'+escapeLibrary(s)+'</li>').join("")+'</ol><div class="helper-tip"><b>Quick check:</b> Before finishing, reread the question and make sure every part has been answered.</div><p class="small">Guidance is generated from question wording, so check subject facts and calculations against your textbook or teacher’s notes.</p>';
 }
