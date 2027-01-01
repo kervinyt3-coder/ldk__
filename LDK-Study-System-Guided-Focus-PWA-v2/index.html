@@ -1,0 +1,241 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10251c">
+<meta name="description" content="A personal academic command centre for LDK S3.">
+<link rel="manifest" href="./manifest.json">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<link rel="apple-touch-icon" href="./assets/ldk-mark.svg">
+<link rel="icon" href="assets/ldk-mark.svg" type="image/svg+xml">
+<title>LDK Study System</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+ <div class="brand-lockup">
+  <img src="assets/ldk-mark.svg" class="brand-mark" alt="LDK Study System logo">
+  <div><h1>LDK <span style="color:var(--accent)">STUDY</span></h1><p>Academic command centre</p></div>
+ </div>
+ <div class="row" style="flex:0 1 360px">
+  <input id="searchBox" placeholder="Search..." oninput="searchApp(this.value)">
+  <button onclick="openSearch()">⌕</button>
+ </div>
+</header>
+
+<div class="layout">
+<aside>
+ <button class="active" data-view="dashboard" onclick="go('dashboard',this)">⌂ Dashboard</button>
+ <button data-view="subjects" onclick="go('subjects',this)">▦ Subjects</button>
+ <button data-view="assignments" onclick="go('assignments',this)">▤ Assignments</button>
+ <button data-view="timetable" onclick="go('timetable',this)">▦ Timetable</button>
+ <button data-view="study" onclick="go('study',this)">◷ Focus room</button>
+ <button data-view="analytics" onclick="go('analytics',this)">⌁ Analytics</button>
+ <button data-view="calendar" onclick="go('calendar',this)">▣ Calendar</button>
+ <button data-view="library" onclick="go('library',this)">▤ Textbook library</button>
+ <button data-view="settings" onclick="go('settings',this)">⚙ Settings</button>
+ <div class="small" style="margin:22px 8px">LDK S3 SYSTEM 2.0</div>
+ <div class="small" id="saveStatus">● Ready</div><div class="small" id="connectionStatus">● Checking connection</div>
+</aside>
+
+<main>
+<section class="view active" id="dashboard">
+ <h2 id="greeting">Good day, Kervin.</h2>
+ <p class="muted" id="today"></p>
+ <div id="fridayHero" class="friday-hero" hidden><div class="friday-message">You got nothin' to do here. Enjoy your evening!</div><button class="friday-assignment" onclick="openQuickAssignment()">＋ Assignment</button></div>
+ <div id="normalDashboard">
+ <div class="notice" id="modeMessage"></div>
+ <div class="grid" id="dashboardWidgets">
+  <div class="card widget" data-widget="average">
+   <div class="muted">Current term average</div><div class="stat" id="average">--</div>
+   <div class="small" id="termName">Term 1</div>
+  </div>
+  <div class="card widget" data-widget="target">
+   <div class="muted">Today's study target</div><div class="stat" id="target">180 min</div>
+   <div class="small" id="studyDone">0 minutes completed</div>
+  </div>
+  <div class="card widget" data-widget="assignments">
+   <div class="muted">Pending assessments</div><div class="stat" id="pending">0</div>
+   <div class="small">Awaiting grades</div>
+  </div>
+  <div class="card widget" data-widget="streak">
+   <div class="muted">Study streak</div><div class="stat" id="streak">0 days</div>
+   <div class="small">Days with recorded study</div>
+  </div>
+ </div>
+ <div class="card">
+  <h3>Daily progress</h3><div class="bar"><div id="progress" style="width:0%"></div></div>
+  <p class="small" id="progressLabel">0%</p>
+ </div>
+ <div class="grid">
+  <div class="card"><h3>Subjects to prioritise</h3><div id="weakSubjects"></div></div>
+  <div class="card"><h3>Upcoming work</h3><div id="upcoming"></div></div>
+ </div>
+ <div class="card"><h3>Today's revision plan</h3><div id="dailyPlan"></div></div>
+ <div class="card completion-card"><h3>Daily finish line</h3><p class="muted">When today's planned work is complete, record your progress. Unfinished assignments stay saved.</p><button class="primary" id="completeDayButton" onclick="completeDay()">I've finished today's programmes</button><p class="small" id="completionStatus"></p></div>
+ </div>
+</section>
+
+<section class="view" id="subjects">
+ <h2>Academic records</h2>
+ <p class="muted">15 subjects · Three independent academic terms.</p>
+ <label>Academic term</label><select id="subjectTerm" onchange="renderSubjects()">
+  <option>Term 1</option><option>Term 2</option><option>Term 3</option>
+ </select>
+ <div class="card tablewrap"><table>
+ <thead><tr><th>Subject</th><th>Average</th><th>Grade</th><th>Progress</th></tr></thead>
+ <tbody id="subjectRows"></tbody></table></div>
+</section>
+
+<section class="view" id="assignments">
+ <h2>Assignments & assessments</h2>
+ <div class="card">
+  <h3>New assessment</h3>
+  <form id="assignmentForm">
+   <label>Subject</label><select id="aSubject"></select>
+   <label>Term</label><select id="aTerm"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select>
+   <label>Assessment name</label><input id="aName" required maxlength="100">
+   <div class="row"><div><label>Maximum marks</label><input id="aMax" type="number" min="1" required></div>
+   <div><label>Marks earned</label><input id="aScore" type="number" min="0" placeholder="Leave blank if pending"></div></div>
+   <label>Due date</label><input id="aDate" type="date">
+   <button class="primary">Save assessment</button>
+  </form>
+ </div>
+ <div class="card"><h3>Assessment list</h3><div class="tablewrap"><table>
+ <thead><tr><th>Name</th><th>Subject</th><th>Term</th><th>Result</th><th>Due</th><th></th></tr></thead>
+ <tbody id="assignmentRows"></tbody></table></div></div>
+</section>
+
+<section class="view" id="timetable">
+ <h2>School timetable</h2><p class="muted">Nine lesson periods in three daily blocks.</p>
+ <label>School day</label><select id="daySelect" onchange="renderTimetable()">
+ <option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option>
+ </select>
+ <div class="card" id="timetableSlots"></div>
+ <button class="primary" onclick="saveTimetable()">Save timetable</button>
+</section>
+
+<section class="view" id="study">
+ <div class="focus-heading"><div><p class="small focus-kicker">LDK S3 · DEEP WORK PROTOCOL</p><h2>Focus Room 2.0</h2><p class="muted">One session at a time. Build a steady rhythm.</p></div><button id="fullscreenButton" onclick="toggleFocusFullscreen()">⛶ Enter fullscreen</button></div>
+ <div class="focus-layout"><div class="card focus-console">
+  <div class="focus-topline"><span class="status-pill" id="focusMode">FOCUS SESSION</span><span class="small" id="cycleLabel">Cycle 1 of 4</span></div>
+  <div class="focus-ring" id="focusRing"><div class="focus-clock"><div class="small" id="phaseLabel">FOCUS</div><div id="timer">25:00</div><div class="small" id="timerStatus">Ready when you are.</div></div></div>
+  <div class="focus-subject"><label for="studySubject">Study subject</label><select id="studySubject" onchange="renderFocusGuide()"></select></div>
+  <div class="focus-guide card" id="focusGuide" aria-live="polite">
+   <div class="row focus-guide-head"><h3>Subject-guided focus</h3><span class="status-pill" id="guidePriority">YOUR STUDY PLAN</span></div>
+   <p class="muted" id="guideSummary">Choose a subject to build a focused study plan.</p>
+   <ol id="guideSteps"><li>Choose a subject above.</li><li>Review one topic or learning objective.</li><li>Finish with a short self-check.</li></ol>
+   <div class="focus-guide-task" id="guideTask">Your upcoming work for this subject will appear here.</div>
+  </div>
+  <div class="focus-actions"><button class="primary" id="startButton" onclick="startTimer()">Start focus</button><button id="pauseButton" onclick="pauseTimer()" disabled>Pause</button><button onclick="resetTimer()">Reset</button></div>
+  <div class="focus-presets"><div><label for="focusDuration">Focus duration</label><select id="focusDuration" onchange="updateFocusSettings()"><option value="25">25 minutes</option><option value="40">40 minutes</option><option value="50">50 minutes</option><option value="60">60 minutes</option></select></div><div><label for="shortBreakDuration">Short break</label><select id="shortBreakDuration" onchange="updateFocusSettings()"><option value="5">5 minutes</option><option value="10">10 minutes</option></select></div><div><label for="longBreakDuration">Long break</label><select id="longBreakDuration" onchange="updateFocusSettings()"><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option></select></div></div>
+  <p class="small focus-hint">Complete four focus sessions to unlock a long break. Settings are saved on this device.</p>
+ </div><div class="focus-side">
+  <div class="card focus-daily-plan"><div class="row"><h3>Daily revision plan</h3><span class="status-pill">9 EXAM SUBJECTS FIRST</span></div><p class="small muted">Built from your Term 1 marks. Lower marks receive more revision time.</p><div id="focusDailyPlan"><p class="small">Your daily plan will appear here.</p></div></div>
+  <div class="card"><h3>Today's focus</h3><div class="focus-stats"><div><strong id="focusTotal">0 min</strong><span>Study time</span></div><div><strong id="focusSessions">0</strong><span>Sessions</span></div></div><div class="bar focus-progress"><div id="focusProgress" style="width:0%"></div></div><p class="small" id="focusProgressLabel">0 of 4 sessions completed</p></div>
+  <div class="card"><div class="row focus-break-head"><h3>Break status</h3><span class="status-pill" id="breakStatus">SHORT BREAK</span></div><p class="muted" id="breakMessage">A short reset follows each completed focus session.</p><button id="longBreakButton" onclick="startBreak('long')" disabled>Long break · Locked</button></div>
+  <div class="card"><h3>Recent sessions</h3><div id="focusHistory" class="focus-history"><p class="small">Completed sessions will appear here.</p></div></div>
+ </div></div>
+</section>
+
+<section class="view" id="analytics">
+ <h2>Academic intelligence</h2>
+ <div class="card"><h3>Term comparison</h3><div id="termComparison"></div></div>
+ <div class="card"><h3>Subject performance</h3><div id="performance"></div></div>
+ <div class="card"><h3>Weekly study report</h3><div id="weeklyReport"></div></div>
+</section>
+
+<section class="view" id="calendar">
+ <h2>Academic calendar</h2>
+ <div class="card">
+  <h3>Term dates</h3>
+  <p class="small">Set dates supplied by your school. No dates are assumed.</p>
+  <div id="termDates"></div>
+  <button class="primary" onclick="saveTermDates()">Save term dates</button>
+ </div>
+ <div class="card"><h3>Upcoming deadlines</h3><div id="calendarItems"></div></div>
+</section>
+
+<section class="view" id="library">
+ <h2>Textbook library</h2><p class="muted">Your study materials, organised by subject and stored on this device.</p>
+ <div class="card"><h3>Add learning materials</h3><label>Subject</label><select id="bookSubject"></select>
+ <label>Title</label><input id="bookTitle" maxlength="120" placeholder="e.g. Senior 3 Mathematics textbook">
+ <label>Tags (comma-separated)</label><input id="bookTags" placeholder="algebra, equations, unit 2">
+ <label>Upload files</label><input id="bookFiles" type="file" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.webp">
+ <button class="primary" onclick="addLibraryFiles()">Add to library</button><p class="small">PDF, Word, PowerPoint and images are supported. Files remain on this device. Browser storage limits depend on available space.</p></div>
+ <div class="card"><h3>Saved materials</h3><div class="row"><div><label>Search library</label><input id="bookSearch" placeholder="Search title, subject or tag" oninput="renderLibrary()"></div><div><label>Filter by subject</label><select id="bookFilter" onchange="renderLibrary()"><option value="">All subjects</option></select></div></div><div id="libraryItems"></div></div>
+ <div class="card" id="bookReader" hidden><div class="row"><h3 id="readerTitle">Reader</h3><button onclick="closeBookReader()">Close reader</button></div><div id="readerContent"></div></div>
+</section>
+
+<section class="view" id="settings">
+ <h2>Personalisation studio</h2>
+ <div class="card">
+  <h3>Current academic term</h3>
+  <select id="currentTerm"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select>
+  <button class="primary" onclick="saveSettings()">Save term</button>
+ </div>
+ <div class="card seal-card">
+  <h3>Friday Mode · The sealed protocol</h3>
+  <p class="small">Friday evening is protected by default. You may break the seal, but the system requires one deliberate confirmation.</p>
+  <div class="row seal-status"><strong id="fridaySealStatus">The seal is intact.</strong><button class="danger" id="fridaySealButton" onclick="requestFridayModeChange()">Break the seal</button></div>
+ </div>
+ <div class="card">
+  <h3>Study targets</h3>
+  <label>Weekday minutes</label><input id="weekdayTarget" type="number" min="0">
+  <label>Weekend minutes</label><input id="weekendTarget" type="number" min="0">
+  <button class="primary" onclick="saveSettings()">Save targets</button>
+ </div>
+ <div class="card">
+  <h3>Colour themes</h3><p class="small">LDK Premium is the original forest-green look. Automatic mode uses LDK green on weekdays, purple on Friday evening and deep-sea blue at weekends.</p>
+  <select id="themeChoice">
+   <option value="auto">Automatic by day</option><option value="ldk-premium">LDK Premium · Forest green</option>
+   <option value="midnight">Midnight purple</option><option value="deepsea">Deep sea blue</option>
+   <option value="obsidian">Obsidian</option>
+  </select>
+  <button class="primary" onclick="saveSettings()">Apply theme</button>
+ </div>
+ <div class="card">
+  <h3>Dashboard customisation</h3>
+  <p class="small">Choose which dashboard cards appear.</p>
+  <div id="widgetOptions"></div>
+  <button class="primary" onclick="saveWidgets()">Save layout</button>
+ </div>
+ <div class="card">
+  <h3>Security</h3>
+  <label>Optional four-digit PIN</label><input id="newPin" type="password" maxlength="4" inputmode="numeric" placeholder="New PIN">
+  <button onclick="setPin()">Set PIN</button>
+  <button class="danger" onclick="removePin()">Remove PIN</button>
+ </div>
+ <div class="card">
+  <h3>Data management</h3>
+  <p id="databaseStatus" class="small">Checking database...</p>
+  <button onclick="backup()">Export JSON backup</button>
+  <label>Restore backup</label><input type="file" id="restoreFile" accept=".json">
+  <button onclick="restore()">Restore backup</button>
+  <button class="danger" onclick="undo()">Undo last change</button>
+ </div>
+ <div class="card"><h3>Notifications</h3>
+  <button onclick="enableNotifications()">Enable desktop reminders</button>
+  <p class="small">Notifications depend on browser permission and whether the app is running.</p>
+ </div>
+</section>
+</main>
+</div>
+
+
+<div id="sealModal" class="modal" hidden><div class="card seal-dialog"><div class="seal-symbol">✧</div><p class="small seal-kicker">RESTRICTED SYSTEM PROTOCOL</p><h2>The Slumbering Demon King</h2><p>You are about to break the Friday seal. The Slumbering Demon King of Productivity will awaken, and Friday Mode will no longer shield your evening.</p><p class="small">This only changes the Friday evening restriction. Your marks, assignments and timetable remain untouched.</p><div class="row"><button onclick="cancelFridaySeal()">Keep the seal</button><button class="danger" onclick="confirmFridaySeal()">I accept the awakening</button></div></div></div>
+<div id="quickAssignment" class="modal" hidden><div class="card"><div class="row"><h2>Quick assignment</h2><button onclick="closeQuickAssignment()">Close</button></div><label>Assignment</label><input id="quickName" maxlength="100" placeholder="What needs doing?">
+<label>Subject</label><select id="quickSubject"></select><label>Due date</label><input id="quickDate" type="date"><button class="primary" onclick="saveQuickAssignment()">Save assignment</button></div></div>
+<div id="lockScreen">
+ <div class="card">
+  <h2>LDK S3 Locked</h2><p class="muted">Enter your PIN to continue.</p>
+  <input id="unlockPin" type="password" maxlength="4" inputmode="numeric">
+  <button class="primary" onclick="unlock()">Unlock</button><p id="lockError" class="small"></p>
+ </div>
+</div>
+<footer>LDK Study System · Learn. Grow. Excel.</footer>
+
+<script src="library.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
