@@ -24,7 +24,9 @@ const $=id=>document.getElementById(id);
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const key=()=>new Date().toLocaleDateString("en-CA");
 const today=()=>new Date().getDay();
-const mode=()=>{const now=new Date();return now.getDay()===5&&now.getHours()>=17&&data.fridayModeEnabled!==false?"friday":now.getDay()===0||now.getDay()===6?"weekend":"weekday";};
+const rwandaClock=()=>{const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Africa/Kigali",weekday:"short",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date());return {day:parts.find(p=>p.type==="weekday")?.value,hour:Number(parts.find(p=>p.type==="hour")?.value??0)};};
+const isFridayRestTime=()=>{const t=rwandaClock();return t.day==="Fri"&&t.hour>=17&&data.fridayModeEnabled!==false;};
+const mode=()=>{const t=rwandaClock();return isFridayRestTime()?"friday":t.day==="Sat"||t.day==="Sun"?"weekend":"weekday";};
 const target=()=>mode()==="friday"?0:mode()==="weekend"?data.weekend:data.weekday;
 
 function openDB(){
@@ -171,7 +173,7 @@ function renderAll(){
  const m=mode();
  const msg=m==="friday"?"You got nothin' to do here. Enjoy your evening!":m==="weekend"?"Weekend Revision Mode · Intensive revision. Prioritise exam subjects and weaker areas.":"School Revision Mode · Review today's classes and prepare for tomorrow.";
  $("modeMessage").textContent=msg;
- const isFridayEvening=now.getDay()===5&&now.getHours()>=17&&data.fridayModeEnabled!==false;
+ const isFridayEvening=isFridayRestTime();
  document.body.classList.toggle("friday",isFridayEvening);
  $("fridayHero").hidden=!isFridayEvening;
  $("fridayHero").style.display=isFridayEvening?"flex":"none";
