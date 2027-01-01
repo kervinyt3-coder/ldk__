@@ -537,28 +537,70 @@ async function saveQuickAssignment(){
  snapshot();data.assignments.push({id:crypto.randomUUID(),subject:$("quickSubject").value,term:data.term,name,max:1,score:null,due:$("quickDate").value});
  $("quickName").value="";$("quickDate").value="";closeQuickAssignment();await saveChange();
 }
-function updateConnection(){const el=$("connectionStatus");if(el){el.textContent=navigator.onLine?"● Online":"● Offline";el.title=navigator.onLine?"Internet connection available":"No internet connection";el.classList.toggle("is-offline",!navigator.onLine);}if(typeof checkOfflineReadiness==="function")checkOfflineReadiness();}
- async function checkOfflineReadiness(){
-  const summary=$("offlineSummary"),badge=$("offlineBadge"),checks=$("offlineChecks");if(!summary||!badge||!checks)return;
-  const required=["./","./index.html","./styles.css","./app.js","./focus3.js","./library.js","./manifest.json"];
-  let cached=0,controlled=!!navigator.serviceWorker?.controller,storageText="Unavailable",storageOK=false;
-  try{for(const file of required){if(await caches.match(new URL(file,location.href).href))cached++;}}catch(error){}
-  try{if(navigator.storage?.estimate){const e=await navigator.storage.estimate(),used=e.usage||0,quota=e.quota||0;storageText=quota?Math.round(used/1048576)+" MB used · "+Math.round(quota/1048576)+" MB quota":"Estimate unavailable";storageOK=!!quota&&used<quota*.9;}}catch(error){}
-  const ready=controlled&&cached===required.length;
-  const rows=[["Internet",navigator.onLine?"Connected":"Offline",navigator.onLine],["Offline app control",controlled?"Service worker active":"Waiting for service worker",controlled],["Core files cached",cached+" of "+required.length+" available",cached===required.length],["Local storage",storageText,storageOK]];
-  checks.innerHTML=rows.map(([l,v,ok])=>'<div class="offline-check"><span class="check-dot '+(ok?"good":"pending")+'"></span><span>'+l+'</span><b>'+v+'</b></div>').join("");
-  summary.textContent=ready?"Core app files are cached and ready for offline use. Saved library files remain on this device.":"Offline setup is not fully confirmed yet. Open the app online and check again.";
-  badge.textContent=ready?"Ready":"Needs check";badge.className="status-pill "+(ready?"ready":"pending");
+function updateConnection(){
+ const el=$("connectionStatus");
+ if(el){
+  const online=navigator.onLine;
+  el.textContent=online?"● Online":"● Offline";
+  el.title=online?"Internet connection available":"No internet connection — locally cached app may still work";
+  el.classList.toggle("is-offline",!online);
+  el.classList.toggle("is-online",online);
  }
- window.addEventListener("online",updateConnection);window.addEventListener("offline",updateConnection);
- if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("controllerchange",updateConnection);
-window.addEventListener("online",updateConnection);window.addEventListener("offline",updateConnection);
+ if(typeof checkOfflineReadiness==="function")checkOfflineReadiness();
+}
+async function checkOfflineReadiness(){
+ const summary=$("offlineSummary"),badge=$("offlineBadge"),checks=$("offlineChecks");
+ if(!summary||!badge||!checks)return;
+ const required=["./","./index.html","./styles.css","./app.js","./focus3.js","./library.js","./manifest.json","./assets/ldk-mark.svg"];
+ let cached=0,controlled=!!navigator.serviceWorker?.controller,registrationActive=false,storageText="Browser storage estimate unavailable",storageOK=true;
+ try{
+  const reg=await navigator.serviceWorker?.getRegistration();
+  registrationActive=!!reg?.active;
+ }catch(error){}
+ try{
+  const results=await Promise.all(required.map(async file=>{
+   try{return !!(await caches.match(new URL(file,location.href).href,{ignoreSearch:true}));}
+   catch(error){return false;}
+  }));
+  cached=results.filter(Boolean).length;
+ }catch(error){}
+ try{
+  if(navigator.storage?.estimate){
+   const e=await navigator.storage.estimate(),used=e.usage||0,quota=e.quota||0;
+   storageText=quota?Math.round(used/1048576)+" MB used · "+Math.round(quota/1048576)+" MB available quota":"Estimate unavailable";
+   storageOK=!!quota&&used<quota*.95;
+  }
+ }catch(error){storageOK=false;}
+ const filesOK=cached===required.length;
+ const ready=controlled&&registrationActive&&filesOK;
+ const rows=[
+  ["Internet",navigator.onLine?"Connected":"Offline",navigator.onLine],
+  ["Service worker",controlled?"Controlling this page":registrationActive?"Active — reload once":"Not active",controlled],
+  ["Core app files",cached+" / "+required.length+" cached",filesOK],
+  ["Device storage",storageText,storageOK]
+ ];
+ checks.innerHTML=rows.map(([label,value,ok])=>'<div class="offline-check"><span class="check-dot '+(ok?"good":"pending")+'"></span><span>'+label+'</span><b>'+value+'</b></div>').join("");
+ summary.textContent=ready?"Offline-ready: the app shell is cached. Your saved records and imported books remain in this browser on this device.":"Not fully verified yet. Stay online, open the app once, then check again. A service-worker update may need one reload.";
+ badge.textContent=ready?"Offline ready":"Setup incomplete";
+ badge.className="status-pill "+(ready?"ready":"pending");
+ return {ready,cached,total:required.length,controlled,registrationActive,storageOK};
+}
+window.addEventListener("online",updateConnection);
+window.addEventListener("offline",updateConnection);
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("controllerchange",updateConnection);
 if("serviceWorker" in navigator && location.protocol!=="file:"){
  window.addEventListener("load",async()=>{
   try{
    const registration=await navigator.serviceWorker.register("./sw.js");
-   registration.update().catch(()=>{});
-  }catch(error){console.warn("PWA service worker registration failed",error);}
+   await registration.update().catch(()=>{});
+   if(!navigator.serviceWorker.controller){
+    await new Promise(resolve=>{
+     const timeout=setTimeout(resolve,2500);
+     navigator.serviceWorker.addEventListener("controllerchange",()=>{clearTimeout(timeout);resolve();},{once:true});
+    });
+   }
+   updateConnection();
+  }catch(error){console.warn("PWA service worker registration failed",error);updateConnection();}
  });
 }
 
