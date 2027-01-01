@@ -1,4 +1,4 @@
-const CACHE="ldk-study-v12-reader-viewport";
+const CACHE="ldk-study-v13-textbook-helper";
 const FILES=["./","./index.html","./styles.css","./app.js","./focus3.js","./library.js","./manifest.json","./assets/ldk-mark.svg"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);for(const file of FILES){try{const response=await fetch(new Request(file,{cache:"reload"}));if(response.ok)await cache.put(file,response);}catch(error){}}await self.skipWaiting();})()));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)));await self.clients.claim();})()));
