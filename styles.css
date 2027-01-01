@@ -177,3 +177,7 @@ body.library-reader-open{overflow:hidden}
 .helper-result-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.helper-command{font-size:12px;font-weight:800;color:var(--accent)}
 .helper-tip{padding:9px;border-left:3px solid var(--accent);background:var(--panel2);border-radius:6px;margin-top:10px;font-size:12px}
 .helper-practice-button{width:100%;margin-top:9px}
+
+.helper-check-button{width:100%;margin:3px 0 0}
+#helperFeedback ul{padding-left:20px;margin:7px 0}
+#helperFeedback li{margin:7px 0}
