@@ -212,6 +212,10 @@
       <textarea id="helperQuestion" rows="4" maxlength="1600" placeholder="Paste or type a question here…"></textarea>
       <div class="helper-actions"><button class="primary" type="button" onclick="guideTextbookQuestion()">Guide me through it</button><button type="button" onclick="clearTextbookHelper()">Clear</button></div>
       <div id="helperResult" class="helper-result" aria-live="polite"><p class="small">Your guidance will appear here. This tool works offline and does not automatically read the PDF.</p></div>
+      <label for="helperAnswer">Your answer</label>
+      <textarea id="helperAnswer" rows="5" maxlength="5000" placeholder="Write your answer here, then ask for feedback…"></textarea>
+      <button class="primary helper-check-button" type="button" onclick="checkTextbookAnswer()">Check my answer</button>
+      <div id="helperFeedback" class="helper-result" aria-live="polite"><p class="small">Feedback will check structure and completeness clues, not whether every fact is correct.</p></div>
       <button type="button" class="helper-practice-button" onclick="makeTextbookPracticePrompt()">Give me a practice question</button>
      </div>
      <div class="reader-panel reader-notes-panel">
