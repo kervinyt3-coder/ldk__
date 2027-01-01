@@ -165,7 +165,7 @@ function checkTextbookAnswer(){
  if((explain||evaluate)&&!hasExample)feedback.push("Consider adding a relevant example, fact or piece of evidence if the question allows it.");
  if(evaluate&&!hasConclusion)feedback.push("For an evaluation, finish with a justified judgement. State which side is stronger and why.");
  if(calc){
-  if(!/[=×÷*/]/.test(answer))feedback.push("For a calculation, show the formula or mathematical working, not only the final result.");
+  if(!/[=×÷*\\/]/.test(answer))feedback.push("For a calculation, show the formula or mathematical working, not only the final result.");
   if(!/\b(cm|mm|m|km|g|kg|s|sec|minutes?|hours?|m\/s|km\/h|n|j|w|v|a|°c|%)\b/i.test(answer))feedback.push("Check whether the final answer needs a unit.");
  }
  if(hasSteps)feedback.push("You have used sequence words. Make sure the steps are in the correct order and none are missing.");
