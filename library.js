@@ -99,3 +99,43 @@ document.addEventListener("DOMContentLoaded",()=>{
  const current=document.getElementById("readerCurrentPage"),total=document.getElementById("readerTotalPages");
  current?.addEventListener("input",updateReaderProgressPreview);total?.addEventListener("input",updateReaderProgressPreview);
 });
+
+/* Offline textbook question helper — guided study, not generative AI. */
+function guideTextbookQuestion(){
+ const field=document.getElementById("helperQuestion"),out=document.getElementById("helperResult");
+ if(!field||!out)return;
+ const question=field.value.trim();
+ if(!question){out.innerHTML='<p class="small">Add a question first, then choose “Guide me through it”.</p>';return;}
+ const q=question.toLowerCase();
+ const commands=[
+  {words:["compare","contrast","differentiate","distinguish"],name:"Compare / contrast",meaning:"Show how the ideas are alike and/or different. Do not describe each one separately without linking them.",steps:["Identify the two or more things being compared.","Choose clear points of comparison.","Explain each similarity or difference using the same points.","Finish with the most important overall difference or similarity."]},
+  {words:["evaluate","assess","to what extent","how effective"],name:"Evaluate",meaning:"Make a reasoned judgement. Give evidence on more than one side, then decide how convincing or effective it is.",steps:["Identify what you are judging and the criteria.","Give supporting evidence or advantages.","Consider limitations or opposing evidence.","Make a clear conclusion and justify it."]},
+  {words:["justify","give reasons","why"],name:"Justify / explain why",meaning:"Give a reason and connect it to the question. A bare statement is usually not enough.",steps:["State your main point.","Give a relevant reason or piece of evidence.","Explain how that reason supports your point.","Add an example where useful."]},
+  {words:["explain","describe how","account for"],name:"Explain",meaning:"Show how or why something happens. Link causes, steps or evidence rather than only naming facts.",steps:["Give the key idea or cause.","Describe the process in a logical order.","Explain the result or consequence.","Use a relevant example or scientific fact."]},
+  {words:["calculate","compute","determine","find"],name:"Calculate / determine",meaning:"Work out a value or result. Show the method and include units where relevant.",steps:["List the information and values given.","Choose the relevant formula or method.","Substitute values carefully and show working.","Check the result and include the correct unit."]},
+  {words:["discuss","examine","comment on"],name:"Discuss",meaning:"Explore the issue using relevant points and evidence. A balanced response is often stronger than a one-sided list.",steps:["Introduce the issue briefly.","Develop two or more relevant points.","Support each point with evidence or an example.","End with a balanced conclusion."]},
+  {words:["define","state","name","list","identify"],name:"Recall / identify",meaning:"Give the exact fact, term or short list requested. Keep it focused on the wording.",steps:["Find the key term in the question.","Give a precise definition or fact.","Include only the number of examples requested.","Check that you answered the exact command word."]}
+ ];
+ let found=commands.find(c=>c.words.some(w=>q.includes(w)));
+ if(!found)found={name:"Open-ended question",meaning:"The question does not contain a common command word. Break it into its topic, task and expected evidence before answering.",steps:["Underline the main topic or concept.","Circle what the question asks you to do.","Recall the relevant rule, fact, formula or example.","Build the answer in short, logical points."]};
+ const complexity=(question.length>180?1:0)+(q.split(/\\b(and|also|then|whereas|while)\\b/).length>3?1:0)+(commands.filter(c=>c.words.some(w=>q.includes(w))).length>1?1:0);
+ const level=complexity>=2?"Multi-part / challenging":complexity===1?"Needs careful unpacking":"Standard question";
+ out.innerHTML='<div class="helper-result-top"><span class="status-pill">'+level+'</span><span class="helper-command">'+found.name+'</span></div><h4>What it is asking</h4><p>'+escapeLibrary(found.meaning)+'</p><h4>A good way to approach it</h4><ol>'+found.steps.map(s=>'<li>'+escapeLibrary(s)+'</li>').join("")+'</ol><div class="helper-tip"><b>Quick check:</b> Before finishing, reread the question and make sure every part has been answered.</div><p class="small">Guidance is generated from question wording, so check subject facts and calculations against your textbook or teacher’s notes.</p>';
+}
+function clearTextbookHelper(){
+ const q=document.getElementById("helperQuestion"),out=document.getElementById("helperResult");
+ if(q)q.value="";
+ if(out)out.innerHTML='<p class="small">Your guidance will appear here. Paste a question to get started.</p>';
+}
+function makeTextbookPracticePrompt(){
+ const subject=(document.getElementById("readerMeta")?.textContent||"your subject").split(" · ")[0]||"your subject";
+ const prompts=[
+  "Explain one important concept from "+subject+" and give a real or textbook example.",
+  "Compare two related ideas from "+subject+". Give at least two clear differences.",
+  "Describe a process from "+subject+" in logical steps, then explain why it matters.",
+  "Create a short worked example from a topic you recently studied in "+subject+" and check each step."
+ ];
+ const index=(new Date().getDate()+new Date().getMonth())%prompts.length;
+ const q=document.getElementById("helperQuestion");if(q){q.value=prompts[index];q.focus();}
+ guideTextbookQuestion();
+}
