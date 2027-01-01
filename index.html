@@ -116,7 +116,7 @@
 </section>
 
 <section class="view" id="study">
- <div class="focus-heading"><div><p class="small focus-kicker">LDK S3 · DEEP WORK PROTOCOL</p><h2>Focus Room 2.0</h2><p class="muted">One session at a time. Build a steady rhythm.</p></div><button id="fullscreenButton" onclick="toggleFocusFullscreen()">⛶ Enter fullscreen</button></div>
+ <div class="focus-heading"><div><p class="small focus-kicker">LDK S3 · DEEP WORK PROTOCOL</p><h2>Focus Room 3.0</h2><p class="muted">Daily subject sessions · Marks-led revision · One timer at a time.</p></div><button id="fullscreenButton" onclick="toggleFocusFullscreen()">⛶ Enter fullscreen</button></div>
  <div class="focus-layout"><div class="card focus-console">
   <div class="focus-topline"><span class="status-pill" id="focusMode">FOCUS SESSION</span><span class="small" id="cycleLabel">Cycle 1 of 4</span></div>
   <div class="focus-ring" id="focusRing"><div class="focus-clock"><div class="small" id="phaseLabel">FOCUS</div><div id="timer">25:00</div><div class="small" id="timerStatus">Ready when you are.</div></div></div>
@@ -131,7 +131,7 @@
   <div class="focus-presets"><div><label for="focusDuration">Focus duration</label><select id="focusDuration" onchange="updateFocusSettings()"><option value="25">25 minutes</option><option value="40">40 minutes</option><option value="50">50 minutes</option><option value="60">60 minutes</option></select></div><div><label for="shortBreakDuration">Short break</label><select id="shortBreakDuration" onchange="updateFocusSettings()"><option value="5">5 minutes</option><option value="10">10 minutes</option></select></div><div><label for="longBreakDuration">Long break</label><select id="longBreakDuration" onchange="updateFocusSettings()"><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option></select></div></div>
   <p class="small focus-hint">Complete four focus sessions to unlock a long break. Settings are saved on this device.</p>
  </div><div class="focus-side">
-  <div class="card focus-daily-plan"><div class="row"><h3>Daily revision plan</h3><span class="status-pill">9 EXAM SUBJECTS FIRST</span></div><p class="small muted">Built from your Term 1 marks. Lower marks receive more revision time.</p><div id="focusDailyPlan"><p class="small">Your daily plan will appear here.</p></div></div>
+  <div class="card focus-daily-plan"><div class="row"><h3>Daily revision plan</h3><span class="status-pill">9 EXAM SUBJECTS FIRST</span></div><p class="small muted">Three subject sessions on weekdays and four on weekends. Each subject has its own timer and saved progress.</p><div id="focusDailyPlan"><p class="small">Your daily plan will appear here.</p></div></div>
   <div class="card"><h3>Today's focus</h3><div class="focus-stats"><div><strong id="focusTotal">0 min</strong><span>Study time</span></div><div><strong id="focusSessions">0</strong><span>Sessions</span></div></div><div class="bar focus-progress"><div id="focusProgress" style="width:0%"></div></div><p class="small" id="focusProgressLabel">0 of 4 sessions completed</p></div>
   <div class="card"><div class="row focus-break-head"><h3>Break status</h3><span class="status-pill" id="breakStatus">SHORT BREAK</span></div><p class="muted" id="breakMessage">A short reset follows each completed focus session.</p><button id="longBreakButton" onclick="startBreak('long')" disabled>Long break · Locked</button></div>
   <div class="card"><h3>Recent sessions</h3><div id="focusHistory" class="focus-history"><p class="small">Completed sessions will appear here.</p></div></div>
@@ -237,5 +237,6 @@
 
 <script src="library.js" defer></script>
 <script src="app.js" defer></script>
+<script src="focus3.js" defer></script>
 </body>
 </html>
