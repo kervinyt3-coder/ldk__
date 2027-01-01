@@ -44,7 +44,7 @@ async function renderLibrary(){
 async function findBook(id){return (await getBooks()).find(b=>b.id===id);}
 function revokeLibraryUrls(){for(const u of libraryObjectUrls)URL.revokeObjectURL(u);libraryObjectUrls=[];}
 function updateReaderProgressPreview(){
- const current=Math.max(1,Number(document.getElementById("readerCurrentPage").value)||1),total=Math.max(0,Number(document.getElementById("readerTotalPages").value)||0),pct=total?Math.min(100,Math.round(current/total*100)):0;
+ const current=Math.max(0,Number(document.getElementById("readerCurrentPage").value)||0),total=Math.max(0,Number(document.getElementById("readerTotalPages").value)||0),pct=total?Math.min(100,Math.round(current/total*100)):0;
  document.getElementById("readerProgressBar").style.width=pct+"%";document.getElementById("readerProgressLabel").textContent=total?("Page "+Math.min(current,total)+" of "+total+" · "+pct+"%"):"Enter the total page count to calculate progress";
 }
 async function openBook(id){
@@ -54,7 +54,7 @@ async function openBook(id){
  document.getElementById("readerTitle").textContent=b.title||b.name;
  document.getElementById("readerMeta").textContent=[b.subject||"Unsorted",b.folder||"Unfiled",prettySize(b.size||0)].join(" · ");
  document.getElementById("readerNotes").value=b.notes||"";document.getElementById("readerNotesStatus").textContent="";
- document.getElementById("readerCurrentPage").value=b.currentPage||1;document.getElementById("readerTotalPages").value=b.totalPages||"";
+ document.getElementById("readerCurrentPage").value=b.currentPage??0;document.getElementById("readerTotalPages").value=b.totalPages||"";
  updateReaderProgressPreview();panel.hidden=false;document.body.classList.add("library-reader-open");content.replaceChildren();
  const url=URL.createObjectURL(b.blob);libraryObjectUrls.push(url);
  if(kind==="pdf"){
@@ -70,7 +70,7 @@ function closeBookReader(){
 }
 async function saveReadingProgress(){
  if(!currentLibraryBookId)return;
- const current=Math.max(1,Math.floor(Number(document.getElementById("readerCurrentPage").value)||1)),total=Math.max(0,Math.floor(Number(document.getElementById("readerTotalPages").value)||0)),page=total?Math.min(current,total):current,progress=total?Math.min(100,Math.round(page/total*100)):0;
+ const current=Math.max(0,Math.floor(Number(document.getElementById("readerCurrentPage").value)||0)),total=Math.max(0,Math.floor(Number(document.getElementById("readerTotalPages").value)||0)),page=total?Math.min(current,total):current,progress=total?Math.min(100,Math.round(page/total*100)):0;
  await updateLibraryBook(currentLibraryBookId,{currentPage:page,totalPages:total,progress,lastOpened:new Date().toISOString()});
  document.getElementById("readerCurrentPage").value=page;updateReaderProgressPreview();await renderLibrary();
 }
