@@ -24,7 +24,7 @@ const $=id=>document.getElementById(id);
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const key=()=>new Date().toLocaleDateString("en-CA");
 const today=()=>new Date().getDay();
-const mode=()=>today()===5&&new Date().getHours()>=17&&data.fridayModeEnabled!==false?"friday":today()===0||today()===6?"weekend":"weekday";
+const mode=()=>{const now=new Date();return now.getDay()===5&&now.getHours()>=17&&data.fridayModeEnabled!==false?"friday":now.getDay()===0||now.getDay()===6?"weekend":"weekday";};
 const target=()=>mode()==="friday"?0:mode()==="weekend"?data.weekend:data.weekday;
 
 function openDB(){
