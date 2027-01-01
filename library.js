@@ -58,7 +58,7 @@ async function openBook(id){
  updateReaderProgressPreview();panel.hidden=false;document.body.classList.add("library-reader-open");content.replaceChildren();
  const url=URL.createObjectURL(b.blob);libraryObjectUrls.push(url);
  if(kind==="pdf"){
-  const frame=document.createElement("iframe");frame.className="book-preview";frame.src=url+"#toolbar=1&navpanes=0&view=FitH&zoom=page-width";frame.title=b.title||b.name;frame.setAttribute("allowfullscreen","");content.append(frame);
+  const frame=document.createElement("iframe");frame.className="book-preview";frame.src=url+"#toolbar=1&navpanes=0&view=FitV";frame.title=b.title||b.name;frame.setAttribute("allowfullscreen","");content.append(frame);
  }else if(kind==="image"){
   const img=document.createElement("img");img.className="book-image";img.src=url;img.alt=b.title||b.name;content.append(img);
  }else{
