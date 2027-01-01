@@ -139,3 +139,36 @@ function makeTextbookPracticePrompt(){
  const q=document.getElementById("helperQuestion");if(q){q.value=prompts[index];q.focus();}
  guideTextbookQuestion();
 }
+
+function checkTextbookAnswer(){
+ const question=(document.getElementById("helperQuestion")?.value||"").trim();
+ const answer=(document.getElementById("helperAnswer")?.value||"").trim();
+ const out=document.getElementById("helperFeedback");
+ if(!out)return;
+ if(!question){out.innerHTML='<p class="small">Enter the question first so the helper knows what to check.</p>';return;}
+ if(!answer){out.innerHTML='<p class="small">Write a first attempt, even if it is incomplete. The helper can then suggest what to improve.</p>';return;}
+ const q=question.toLowerCase(),a=answer.toLowerCase(),words=answer.match(/[\\p{L}\\p{N}]+/gu)||[],feedback=[];
+ const hasExample=/\\b(for example|for instance|such as|e\\.g\\.)\\b/.test(a);
+ const hasReason=/\\b(because|therefore|since|as a result|this means|so that)\\b/.test(a);
+ const hasConclusion=/\\b(in conclusion|therefore|overall|to conclude|thus)\\b/.test(a);
+ const hasCompare=/\\b(whereas|while|unlike|similarly|both|however|in contrast)\\b/.test(a);
+ const hasSteps=/\\b(first|second|next|then|finally|step)\\b/.test(a);
+ const calc=/\\b(calculate|compute|determine|find the value)\\b/.test(q);
+ const compare=/\\b(compare|contrast|differentiate|distinguish)\\b/.test(q);
+ const explain=/\\b(explain|describe how|account for|why)\\b/.test(q);
+ const evaluate=/\\b(evaluate|assess|to what extent|how effective)\\b/.test(q);
+ if(words.length<12)feedback.push("Your answer is quite short. Check whether you have explained every part and included enough detail.");
+ else if(words.length>220)feedback.push("Your answer is detailed. Check that each paragraph stays focused on the question.");
+ else feedback.push("You have made a reasonable start. Check that each sentence adds a useful fact, reason or explanation.");
+ if((explain||evaluate)&&!hasReason)feedback.push("Add a clear reason or link. Explain why your point matters, not just what happens.");
+ if(compare&&!hasCompare)feedback.push("This asks for a comparison. Link the ideas directly with similarities or differences (for example, ‘whereas’ or ‘both’).");
+ if((explain||evaluate)&&!hasExample)feedback.push("Consider adding a relevant example, fact or piece of evidence if the question allows it.");
+ if(evaluate&&!hasConclusion)feedback.push("For an evaluation, finish with a justified judgement. State which side is stronger and why.");
+ if(calc){
+  if(!/[=×÷*/]/.test(answer))feedback.push("For a calculation, show the formula or mathematical working, not only the final result.");
+  if(!/\\b(cm|mm|m|km|g|kg|s|sec|minutes?|hours?|m\\/s|km\\/h|n|j|w|v|a|°c|%)\\b/i.test(answer))feedback.push("Check whether the final answer needs a unit.");
+ }
+ if(hasSteps)feedback.push("You have used sequence words. Make sure the steps are in the correct order and none are missing.");
+ if(!feedback.length)feedback.push("No obvious structure issue was detected. Verify your facts, definitions and examples against your textbook.");
+ out.innerHTML='<div class="helper-result-top"><span class="status-pill">Structure check</span><span class="helper-command">'+(feedback.length>2?"A few things to review":"Keep checking")+'</span></div><ul>'+feedback.map(x=>'<li>'+escapeLibrary(x)+'</li>').join("")+'</ul><div class="helper-tip"><b>Remember:</b> This offline checker looks for writing patterns only. It cannot confirm scientific, historical or mathematical correctness, so compare your answer with your notes or marking guide.</div>';
+}
