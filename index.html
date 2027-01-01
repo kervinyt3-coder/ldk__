@@ -205,6 +205,15 @@
       <div class="reader-progress-track"><span id="readerProgressBar"></span></div><p class="reader-progress-label" id="readerProgressLabel">Not started</p>
       <button class="primary" type="button" onclick="saveReadingProgress()">Save progress</button>
      </div>
+     <div class="reader-panel textbook-helper">
+      <div class="helper-heading"><div><p class="eyebrow">OFFLINE STUDY COMPANION</p><h3>Textbook question helper</h3></div><span class="status-pill">NO AI KEY</span></div>
+      <p class="small">Paste a question from this textbook. The helper identifies the command word, explains what is being asked and gives you a way to start.</p>
+      <label for="helperQuestion">Difficult question</label>
+      <textarea id="helperQuestion" rows="4" maxlength="1600" placeholder="Paste or type a question here…"></textarea>
+      <div class="helper-actions"><button class="primary" type="button" onclick="guideTextbookQuestion()">Guide me through it</button><button type="button" onclick="clearTextbookHelper()">Clear</button></div>
+      <div id="helperResult" class="helper-result" aria-live="polite"><p class="small">Your guidance will appear here. This tool works offline and does not automatically read the PDF.</p></div>
+      <button type="button" class="helper-practice-button" onclick="makeTextbookPracticePrompt()">Give me a practice question</button>
+     </div>
      <div class="reader-panel reader-notes-panel">
       <h3>My study notes</h3><p class="small">Keep useful explanations, questions and reminders beside this resource.</p>
       <textarea id="readerNotes" rows="9" placeholder="Write your notes for this book…"></textarea>
