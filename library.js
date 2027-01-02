@@ -112,9 +112,15 @@ async function askLDKGemini(){
  if(button){button.disabled=true;button.textContent="Thinking…";}
  out.innerHTML='<p class="small">Connecting to Gemini…</p>';
  try{
+  let deviceKey=localStorage.getItem("ldk_gemini_device_key")||"";
+  if(!deviceKey){
+   deviceKey=prompt("Enter the private Gemini access key for this computer. It will be saved in this browser only.")||"";
+   if(!deviceKey){out.innerHTML='<p class="small">Gemini access was not unlocked.</p>';return;}
+   localStorage.setItem("ldk_gemini_device_key",deviceKey);
+  }
   const response=await fetch("https://ldk-study-api.kervinyt3.workers.dev",{
    method:"POST",
-   headers:{"Content-Type":"application/json"},
+   headers:{"Content-Type":"application/json","X-LDK-Device-Key":deviceKey},
    body:JSON.stringify({question,task}),
    signal:AbortSignal.timeout(35000)
   });
