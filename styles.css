@@ -181,3 +181,14 @@ body.library-reader-open{overflow:hidden}
 .helper-check-button{width:100%;margin:3px 0 0}
 #helperFeedback ul{padding-left:20px;margin:7px 0}
 #helperFeedback li{margin:7px 0}
+
+/* Textbook helper hierarchy and reliable question entry */
+.reader-sidebar .reader-progress-panel{order:0}
+.reader-sidebar #geminiHelperPanel{order:1}
+.reader-sidebar #offlineHelperPanel{order:2}
+.reader-sidebar .reader-notes-panel{order:3}
+.helper-paste-row{display:flex;gap:8px;margin:2px 0 10px}
+.helper-paste-row button{flex:1}
+#helperQuestion{min-height:112px;user-select:text;-webkit-user-select:text;pointer-events:auto}
+.textbook-helper [hidden]{display:none!important}
+.offline-helper-panel{border-color:#d6a34b}
