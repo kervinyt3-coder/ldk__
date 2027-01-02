@@ -206,11 +206,11 @@
       <button class="primary" type="button" onclick="saveReadingProgress()">Save progress</button>
      </div>
      <div class="reader-panel textbook-helper">
-      <div class="helper-heading"><div><p class="eyebrow">OFFLINE STUDY COMPANION</p><h3>Textbook question helper</h3></div><span class="status-pill">NO AI KEY</span></div>
+      <div class="helper-heading"><div><p class="eyebrow">LDK STUDY COMPANION</p><h3>Textbook question helper</h3></div><span class="status-pill">ONLINE + OFFLINE</span></div>
       <p class="small">Paste a question from this textbook. The helper identifies the command word, explains what is being asked and gives you a way to start.</p>
       <label for="helperQuestion">Difficult question</label>
       <textarea id="helperQuestion" rows="4" maxlength="1600" placeholder="Paste or type a question here…"></textarea>
-      <div class="helper-actions"><button class="primary" type="button" onclick="guideTextbookQuestion()">Guide me through it</button><button type="button" onclick="clearTextbookHelper()">Clear</button></div>
+      <div class="helper-actions"><button class="primary" type="button" onclick="guideTextbookQuestion()">Guide me through it (offline)</button><button type="button" onclick="clearTextbookHelper()">Clear</button></div><label for="helperTask">Gemini study mode</label><select id="helperTask"><option value="explain">Explain this question</option><option value="summarise">Make revision notes</option><option value="practice">Create a practice question</option></select><button class="primary helper-check-button" id="askGeminiButton" type="button" onclick="askLDKGemini()">Ask Gemini</button>
       <div id="helperResult" class="helper-result" aria-live="polite"><p class="small">Your guidance will appear here. This tool works offline and does not automatically read the PDF.</p></div>
       <label for="helperAnswer">Your answer</label>
       <textarea id="helperAnswer" rows="5" maxlength="5000" placeholder="Write your answer here, then ask for feedback…"></textarea>
