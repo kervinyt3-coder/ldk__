@@ -104,7 +104,7 @@ document.addEventListener("DOMContentLoaded",()=>{
 /* Online Gemini study companion. The API key stays in the Cloudflare Worker. */
 async function askLDKGemini(){
  const question=(document.getElementById("helperQuestion")?.value||"").trim();
- const out=document.getElementById("helperResult");
+ const out=document.getElementById("geminiHelperResult");
  const task=document.getElementById("helperTask")?.value||"explain";
  if(!out)return;
  if(!question){out.innerHTML='<p class="small">Enter a textbook question first.</p>';return;}
@@ -133,7 +133,7 @@ async function askLDKGemini(){
 
 /* Offline textbook question helper — guided study, not generative AI. */
 function guideTextbookQuestion(){
- const field=document.getElementById("helperQuestion"),out=document.getElementById("helperResult");
+ const field=document.getElementById("helperQuestion"),out=document.getElementById("offlineHelperResult");
  if(!field||!out)return;
  const question=field.value.trim();
  if(!question){out.innerHTML='<p class="small">Add a question first, then choose “Guide me through it”.</p>';return;}
@@ -154,9 +154,11 @@ function guideTextbookQuestion(){
  out.innerHTML='<div class="helper-result-top"><span class="status-pill">'+level+'</span><span class="helper-command">'+found.name+'</span></div><h4>What it is asking</h4><p>'+escapeLibrary(found.meaning)+'</p><h4>A good way to approach it</h4><ol>'+found.steps.map(s=>'<li>'+escapeLibrary(s)+'</li>').join("")+'</ol><div class="helper-tip"><b>Quick check:</b> Before finishing, reread the question and make sure every part has been answered.</div><p class="small">Guidance is generated from question wording, so check subject facts and calculations against your textbook or teacher’s notes.</p>';
 }
 function clearTextbookHelper(){
- const q=document.getElementById("helperQuestion"),out=document.getElementById("helperResult");
+ const q=document.getElementById("helperQuestion"),out=document.getElementById("geminiHelperResult");
+ const offlineOut=document.getElementById("offlineHelperResult");
  if(q)q.value="";
- if(out)out.innerHTML='<p class="small">Your guidance will appear here. Paste a question to get started.</p>';
+ if(out)out.innerHTML='<p class="small">Gemini\u2019s explanation will appear here.</p>';
+ if(offlineOut)offlineOut.innerHTML='<p class="small">Your offline guidance will appear here.</p>';
 }
 function makeTextbookPracticePrompt(){
  const subject=(document.getElementById("readerMeta")?.textContent||"your subject").split(" · ")[0]||"your subject";
@@ -203,3 +205,35 @@ function checkTextbookAnswer(){
  if(!feedback.length)feedback.push("No obvious structure issue was detected. Verify your facts, definitions and examples against your textbook.");
  out.innerHTML='<div class="helper-result-top"><span class="status-pill">Structure check</span><span class="helper-command">'+(feedback.length>2?"A few things to review":"Keep checking")+'</span></div><ul>'+feedback.map(x=>'<li>'+escapeLibrary(x)+'</li>').join("")+'</ul><div class="helper-tip"><b>Remember:</b> This offline checker looks for writing patterns only. It cannot confirm scientific, historical or mathematical correctness, so compare your answer with your notes or marking guide.</div>';
 }
+
+// Keep online and offline study tools distinct, and never block native textarea paste.
+function updateTextbookHelperMode(){
+ const online=navigator.onLine;
+ const offlinePanel=document.getElementById("offlineHelperPanel");
+ const controls=document.getElementById("geminiControls");
+ const badge=document.getElementById("helperConnectionBadge");
+ const hint=document.getElementById("helperOfflineHint");
+ if(offlinePanel)offlinePanel.hidden=online;
+ if(controls)controls.hidden=!online;
+ if(badge){badge.textContent=online?"Online":"Offline";badge.classList.toggle("ready",online);badge.classList.toggle("pending",!online);}
+ if(hint)hint.hidden=online;
+}
+async function pasteTextbookQuestion(){
+ const field=document.getElementById("helperQuestion");
+ const out=document.getElementById("geminiHelperResult");
+ if(!field)return;
+ try{
+  if(!navigator.clipboard?.readText)throw new Error("Clipboard access is not available here. Click the question box and press Ctrl+V instead.");
+  const text=await navigator.clipboard.readText();
+  if(!text.trim()){if(out)out.innerHTML='<p class="small">Your clipboard is empty. Copy a question first, then paste it.</p>';return;}
+  field.value=(field.value?field.value+"\n":"")+text;
+  field.focus();
+  field.dispatchEvent(new Event("input",{bubbles:true}));
+ }catch(error){
+  if(out)out.innerHTML='<p class="small">'+escapeLibrary(error.message||"Clipboard access was blocked. Click the question box and press Ctrl+V.")+'</p>';
+  field.focus();
+ }
+}
+window.addEventListener("online",updateTextbookHelperMode);
+window.addEventListener("offline",updateTextbookHelperMode);
+document.addEventListener("DOMContentLoaded",updateTextbookHelperMode);
