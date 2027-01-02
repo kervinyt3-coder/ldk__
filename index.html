@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="./assets/ldk-mark.svg">
 <link rel="icon" href="assets/ldk-mark.svg" type="image/svg+xml">
 <title>LDK Study System</title>
+<script>document.documentElement.classList.add("app-booting");</script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -244,57 +245,18 @@
  </div>
 </section>
 
-<section class="view" id="settings">
- <h2>Personalisation studio</h2>
- <div class="card">
-  <h3>Current academic term</h3>
-  <select id="currentTerm"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select>
-  <button class="primary" onclick="saveSettings()">Save term</button>
- </div>
- <div class="card seal-card">
-  <h3>Friday Mode · The sealed protocol</h3>
-  <p class="small">Friday evening is protected by default. You may break the seal, but the system requires one deliberate confirmation.</p>
-  <div class="row seal-status"><strong id="fridaySealStatus">The seal is intact.</strong><button class="danger" id="fridaySealButton" onclick="requestFridayModeChange()">Break the seal</button></div>
- </div>
- <div class="card">
-  <h3>Study targets</h3>
-  <label>Weekday minutes</label><input id="weekdayTarget" type="number" min="0">
-  <label>Weekend minutes</label><input id="weekendTarget" type="number" min="0">
-  <button class="primary" onclick="saveSettings()">Save targets</button>
- </div>
- <div class="card">
-  <h3>Colour themes</h3><p class="small">LDK Premium is the original forest-green look. Automatic mode uses LDK green on weekdays, purple on Friday evening and deep-sea blue at weekends.</p>
-  <select id="themeChoice">
-   <option value="auto">Automatic by day</option><option value="ldk-premium">LDK Premium · Forest green</option>
-   <option value="midnight">Midnight purple</option><option value="deepsea">Deep sea blue</option>
-   <option value="obsidian">Obsidian</option>
-  </select>
-  <button class="primary" onclick="saveSettings()">Apply theme</button>
- </div>
- <div class="card">
-  <h3>Dashboard customisation</h3>
-  <p class="small">Choose which dashboard cards appear.</p>
-  <div id="widgetOptions"></div>
-  <button class="primary" onclick="saveWidgets()">Save layout</button>
- </div>
- <div class="card">
-  <h3>Security</h3>
-  <label>Optional four-digit PIN</label><input id="newPin" type="password" maxlength="4" inputmode="numeric" placeholder="New PIN">
-  <button onclick="setPin()">Set PIN</button>
-  <button class="danger" onclick="removePin()">Remove PIN</button>
- </div>
- <div class="card">
-  <h3>Data management</h3>
-  <p id="databaseStatus" class="small">Checking database...</p>
-  <button onclick="backup()">Export JSON backup</button>
-  <label>Restore backup</label><input type="file" id="restoreFile" accept=".json">
-  <button onclick="restore()">Restore backup</button>
-  <button class="danger" onclick="undo()">Undo last change</button>
- </div>
- <div class="card"><h3>Notifications</h3>
-  <button onclick="enableNotifications()">Enable desktop reminders</button>
-  <p class="small">Notifications depend on browser permission and whether the app is running.</p>
- </div>
+<section class="view settings-view" id="settings">
+ <div class="settings-hero"><div><p class="eyebrow">LDK CONTROL ROOM</p><h2>Settings studio</h2><p class="muted">Tune your study environment, routines and local data.</p></div><div class="settings-hero-mark">⚙</div></div>
+ <div class="settings-layout"><div class="settings-main">
+  <section class="card settings-card"><div class="settings-card-heading"><span class="settings-icon">▦</span><div><h3>Academic preferences</h3><p class="small">Set the active term and daily study targets.</p></div></div><div class="settings-fields"><div><label for="currentTerm">Current academic term</label><select id="currentTerm"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select></div><div><label for="weekdayTarget">Weekday target · minutes</label><input id="weekdayTarget" type="number" min="0"></div><div><label for="weekendTarget">Weekend target · minutes</label><input id="weekendTarget" type="number" min="0"></div></div><button class="primary" onclick="saveSettings()">Save academic preferences</button></section>
+  <section class="card settings-card"><div class="settings-card-heading"><span class="settings-icon">◐</span><div><h3>Appearance</h3><p class="small">Choose the atmosphere for your LDK workspace.</p></div></div><label for="themeChoice">Colour theme</label><select id="themeChoice"><option value="auto">Automatic by day</option><option value="ldk-premium">LDK Premium · Forest green</option><option value="midnight">Midnight purple</option><option value="deepsea">Deep sea blue</option><option value="obsidian">Obsidian</option></select><div class="theme-preview-row"><span class="theme-swatch forest"></span><span class="theme-swatch purple"></span><span class="theme-swatch ocean"></span><span class="theme-swatch stone"></span><span class="small">Forest · Midnight · Deep sea · Obsidian</span></div><button class="primary" onclick="saveSettings()">Apply appearance</button></section>
+  <section class="card settings-card"><div class="settings-card-heading"><span class="settings-icon">▤</span><div><h3>Dashboard layout</h3><p class="small">Choose which overview cards appear on your dashboard.</p></div></div><div id="widgetOptions" class="settings-widget-options"></div><button class="primary" onclick="saveWidgets()">Save dashboard layout</button></section>
+  <section class="card settings-card"><div class="settings-card-heading"><span class="settings-icon">✧</span><div><h3>Friday Mode</h3><p class="small">Your Friday evening boundary, with a manual override available on Fridays.</p></div></div><div class="settings-seal-row"><div><strong id="fridaySealStatus">The seal is intact.</strong><p class="small">The seal can only be broken on Friday.</p></div><button class="danger" id="fridaySealButton" onclick="requestFridayModeChange()">Break the seal</button></div></section>
+ </div><aside class="settings-rail">
+  <section class="card settings-card settings-pin-card"><div class="settings-card-heading"><span class="settings-icon">⌑</span><div><h3>Welcome PIN</h3><p class="small">A decorative entry screen for your app.</p></div></div><div class="settings-note"><strong>Not a security feature</strong><span>This PIN is only for the LDK opening experience. It does not protect your local files or personal data.</span></div><label for="newPin">Four-digit welcome PIN</label><input id="newPin" type="password" maxlength="4" inputmode="numeric" placeholder="Enter four digits"><button class="primary" onclick="setPin()">Set welcome PIN</button><button class="danger" onclick="removePin()">Remove welcome PIN</button></section>
+  <section class="card settings-card"><div class="settings-card-heading"><span class="settings-icon">◉</span><div><h3>Local data</h3><p class="small">Your records and books stay in this browser.</p></div></div><p id="databaseStatus" class="small">Checking database...</p><button onclick="backup()">Export JSON backup</button><label for="restoreFile">Restore a backup</label><input type="file" id="restoreFile" accept=".json"><button onclick="restore()">Restore backup</button><button class="danger" onclick="undo()">Undo last change</button></section>
+  <section class="card settings-card"><div class="settings-card-heading"><span class="settings-icon">♧</span><div><h3>Notifications</h3><p class="small">Optional desktop reminders.</p></div></div><button onclick="enableNotifications()">Enable desktop reminders</button><p class="small">Notifications depend on browser permission and whether LDK is running.</p></section>
+ </aside></div>
 </section>
 </main>
 </div>
@@ -303,13 +265,7 @@
 <div id="sealModal" class="modal" hidden><div class="card seal-dialog"><div class="seal-symbol">✧</div><p class="small seal-kicker">RESTRICTED SYSTEM PROTOCOL</p><h2>The Slumbering Demon King</h2><p>You are about to break the Friday seal. The Slumbering Demon King of Productivity will awaken, and Friday Mode will no longer shield your evening.</p><p class="small">This only changes the Friday evening restriction. Your marks, assignments and timetable remain untouched.</p><div class="row"><button onclick="cancelFridaySeal()">Keep the seal</button><button class="danger" onclick="confirmFridaySeal()">I accept the awakening</button></div></div></div>
 <div id="quickAssignment" class="modal" hidden><div class="card"><div class="row"><h2>Quick assignment</h2><button onclick="closeQuickAssignment()">Close</button></div><label>Assignment</label><input id="quickName" maxlength="100" placeholder="What needs doing?">
 <label>Subject</label><select id="quickSubject"></select><label>Due date</label><input id="quickDate" type="date"><button class="primary" onclick="saveQuickAssignment()">Save assignment</button></div></div>
-<div id="lockScreen">
- <div class="card">
-  <h2>LDK S3 Locked</h2><p class="muted">Enter your PIN to continue.</p>
-  <input id="unlockPin" type="password" maxlength="4" inputmode="numeric">
-  <button class="primary" onclick="unlock()">Unlock</button><p id="lockError" class="small"></p>
- </div>
-</div>
+<div id="lockScreen"><div class="card welcome-pin-card"><div class="welcome-pin-mark">LDK</div><div id="lockLoading"><p class="eyebrow">STUDY SYSTEM</p><h2>Preparing your workspace</h2><p class="muted">Loading your local study space…</p><div class="welcome-loader"></div></div><div id="lockEntry" hidden><p class="eyebrow">WELCOME BACK</p><h2>Ready to study?</h2><p class="muted">Enter your welcome PIN to open LDK.</p><input id="unlockPin" type="password" maxlength="4" inputmode="numeric" autocomplete="off" aria-label="Welcome PIN"><button class="primary" onclick="unlock()">Enter LDK</button><p id="lockError" class="small" aria-live="polite"></p><p class="welcome-pin-footnote">A little opening ritual. Not a security lock.</p></div></div></div>
 <footer>LDK Study System · Learn. Grow. Excel.</footer>
 
 <script src="library.js" defer></script>
