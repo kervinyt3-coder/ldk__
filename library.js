@@ -100,6 +100,37 @@ document.addEventListener("DOMContentLoaded",()=>{
  current?.addEventListener("input",updateReaderProgressPreview);total?.addEventListener("input",updateReaderProgressPreview);
 });
 
+
+/* Online Gemini study companion. The API key stays in the Cloudflare Worker. */
+async function askLDKGemini(){
+ const question=(document.getElementById("helperQuestion")?.value||"").trim();
+ const out=document.getElementById("helperResult");
+ const task=document.getElementById("helperTask")?.value||"explain";
+ if(!out)return;
+ if(!question){out.innerHTML='<p class="small">Enter a textbook question first.</p>';return;}
+ const button=document.getElementById("askGeminiButton");
+ if(button){button.disabled=true;button.textContent="Thinking…";}
+ out.innerHTML='<p class="small">Connecting to Gemini…</p>';
+ try{
+  const response=await fetch("https://ldk-study-api.kervinyt3.workers.dev",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({question,task}),
+   signal:AbortSignal.timeout(35000)
+  });
+  let data={};
+  try{data=await response.json();}catch{}
+  if(!response.ok||!data.success||typeof data.answer!=="string"){
+   throw new Error(data.error||"The study service is unavailable.");
+  }
+  out.innerHTML='<div class="helper-result-top"><span class="status-pill">Gemini · Online</span><span class="helper-command">'+(task==="summarise"?"Revision summary":task==="practice"?"Practice question":"Explanation")+'</span></div><div class="gemini-answer">'+escapeLibrary(data.answer).replace(/\n/g,"<br>")+'</div><p class="small">Check important facts and calculations against your textbook or teacher’s notes.</p>';
+ }catch(error){
+  out.innerHTML='<div class="helper-tip"><b>Gemini is unavailable.</b> '+escapeLibrary(error.message||"Check your connection and try again.")+' Your offline “Guide me through it” tool is still available.</div>';
+ }finally{
+  if(button){button.disabled=false;button.textContent="Ask Gemini";}
+ }
+}
+
 /* Offline textbook question helper — guided study, not generative AI. */
 function guideTextbookQuestion(){
  const field=document.getElementById("helperQuestion"),out=document.getElementById("helperResult");
