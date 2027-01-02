@@ -69,7 +69,10 @@ async function load(){
  }
  focusRemaining=focusMinutes()*60;
  populate();renderAll();
- if(data.pin)$("lockScreen").style.display="grid";
+  if(data.pin){$("lockLoading").hidden=true;$("lockEntry").hidden=false;$("lockScreen").style.display="grid";}
+  else{$("lockScreen").style.display="none";}
+  document.documentElement.classList.remove("app-booting");
+  if(data.pin)setTimeout(()=>$("unlockPin")?.focus(),80);
 }
 async function persist(){
  if(!db)return;
@@ -350,16 +353,16 @@ async function saveWidgets(){
 async function setPin(){
  const p=$("newPin").value;
  if(!/^\d{4}$/.test(p))return alert("Choose exactly four digits.");
- snapshot();data.pin=p;$("newPin").value="";await saveChange();alert("PIN enabled.");
+ snapshot();data.pin=p;$("newPin").value="";await saveChange();alert("Welcome PIN saved. It is a decorative opening screen, not a security feature.");
 }
 async function removePin(){
- if(!data.pin)return alert("No PIN is set.");
- if(!confirm("Remove the PIN lock?"))return;
+ if(!data.pin)return alert("No welcome PIN is set.");
+ if(!confirm("Remove the welcome PIN screen?"))return;
  snapshot();data.pin=null;await saveChange();
 }
 function unlock(){
  if($("unlockPin").value===data.pin){$("lockScreen").style.display="none";$("unlockPin").value="";$("lockError").textContent="";}
- else $("lockError").textContent="Incorrect PIN.";
+ else{$("lockError").textContent="That PIN doesn't match. Try again.";$("unlockPin").select();}
 }
 async function undo(){
  if(!undoData)return alert("Nothing to undo.");
