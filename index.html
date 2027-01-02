@@ -205,17 +205,31 @@
       <div class="reader-progress-track"><span id="readerProgressBar"></span></div><p class="reader-progress-label" id="readerProgressLabel">Not started</p>
       <button class="primary" type="button" onclick="saveReadingProgress()">Save progress</button>
      </div>
-     <div class="reader-panel textbook-helper">
-      <div class="helper-heading"><div><p class="eyebrow">LDK STUDY COMPANION</p><h3>Textbook question helper</h3></div><span class="status-pill">ONLINE + OFFLINE</span></div>
-      <p class="small">Paste a question from this textbook. The helper identifies the command word, explains what is being asked and gives you a way to start.</p>
-      <label for="helperQuestion">Difficult question</label>
-      <textarea id="helperQuestion" rows="4" maxlength="1600" placeholder="Paste or type a question here…"></textarea>
-      <div class="helper-actions"><button class="primary" type="button" onclick="guideTextbookQuestion()">Guide me through it (offline)</button><button type="button" onclick="clearTextbookHelper()">Clear</button></div><label for="helperTask">Gemini study mode</label><select id="helperTask"><option value="explain">Explain this question</option><option value="summarise">Make revision notes</option><option value="practice">Create a practice question</option></select><button class="primary helper-check-button" id="askGeminiButton" type="button" onclick="askLDKGemini()">Ask Gemini</button>
-      <div id="helperResult" class="helper-result" aria-live="polite"><p class="small">Your guidance will appear here. This tool works offline and does not automatically read the PDF.</p></div>
+     <div class="reader-panel reader-progress-panel">
+      <h3>Reading progress</h3><p class="small">Record the page you reached. Progress is saved on this device.</p>
+      <div class="reader-page-fields"><div><label for="readerCurrentPage">Current page</label><input id="readerCurrentPage" type="number" min="0" step="1" value="0"></div><div><label for="readerTotalPages">Total pages</label><input id="readerTotalPages" type="number" min="0" step="1" placeholder="Unknown"></div></div>
+      <div class="reader-progress-track"><span id="readerProgressBar"></span></div><p class="reader-progress-label" id="readerProgressLabel">Not started</p>
+      <button class="primary" type="button" onclick="saveReadingProgress()">Save progress</button>
+     </div>
+     <div class="reader-panel textbook-helper" id="geminiHelperPanel">
+      <div class="helper-heading"><div><p class="eyebrow">LDK STUDY COMPANION</p><h3>Gemini question helper</h3></div><span class="status-pill" id="helperConnectionBadge">Online</span></div>
+      <p class="small">Paste or type a difficult textbook question. Choose how Gemini should help.</p>
+      <label for="helperQuestion">Your question</label>
+      <textarea id="helperQuestion" rows="5" maxlength="4000" placeholder="Click here, then paste or type your textbook question…"></textarea>
+      <div class="helper-paste-row"><button type="button" onclick="pasteTextbookQuestion()">▣ Paste from clipboard</button><button type="button" onclick="clearTextbookHelper()">Clear</button></div>
+      <div id="geminiControls"><label for="helperTask">Study mode</label><select id="helperTask"><option value="explain">Explain this question</option><option value="summarise">Make revision notes</option><option value="practice">Create a practice question</option></select><button class="primary helper-check-button" id="askGeminiButton" type="button" onclick="askLDKGemini()">Ask Gemini</button></div>
+      <div id="geminiHelperResult" class="helper-result" aria-live="polite"><p class="small">Gemini's explanation will appear here. It does not automatically read the PDF.</p></div>
+      <p class="small" id="helperOfflineHint" hidden>You're offline. Your question stays here, and the offline guide below is available.</p>
+     </div>
+     <div class="reader-panel textbook-helper offline-helper-panel" id="offlineHelperPanel" hidden>
+      <div class="helper-heading"><div><p class="eyebrow">NO-INTERNET MODE</p><h3>Offline question guide</h3></div><span class="status-pill">Offline</span></div>
+      <p class="small">This lightweight guide works without internet. It identifies common command words and helps you structure a first attempt.</p>
+      <button class="primary helper-check-button" type="button" onclick="guideTextbookQuestion()">Guide me through it</button>
+      <div id="offlineHelperResult" class="helper-result" aria-live="polite"><p class="small">Your offline guidance will appear here.</p></div>
       <label for="helperAnswer">Your answer</label>
-      <textarea id="helperAnswer" rows="5" maxlength="5000" placeholder="Write your answer here, then ask for feedback…"></textarea>
+      <textarea id="helperAnswer" rows="4" maxlength="5000" placeholder="Write your answer here…"></textarea>
       <button class="primary helper-check-button" type="button" onclick="checkTextbookAnswer()">Check my answer</button>
-      <div id="helperFeedback" class="helper-result" aria-live="polite"><p class="small">Feedback will check structure and completeness clues, not whether every fact is correct.</p></div>
+      <div id="helperFeedback" class="helper-result" aria-live="polite"><p class="small">Feedback checks structure and completeness clues, not factual accuracy.</p></div>
       <button type="button" class="helper-practice-button" onclick="makeTextbookPracticePrompt()">Give me a practice question</button>
      </div>
      <div class="reader-panel reader-notes-panel">
