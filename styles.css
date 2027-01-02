@@ -205,3 +205,28 @@ html.app-booting body>header,html.app-booting body>.layout,html.app-booting body
 .welcome-pin-mark{width:58px;height:58px;display:grid;place-items:center;margin:0 auto 22px;border-radius:17px;border:1px solid var(--border);background:var(--bg);color:var(--accent);font-weight:900;letter-spacing:3px}.welcome-pin-card h2{font-size:24px;margin:5px 0 8px}.welcome-pin-card input{text-align:center;letter-spacing:10px;font-size:22px;max-width:210px;margin:18px auto 10px}.welcome-pin-card button{display:block;width:100%;max-width:210px;margin:0 auto}.welcome-pin-footnote{font-size:10px;color:var(--muted);margin:18px 0 0}.welcome-loader{height:4px;width:100%;max-width:190px;margin:22px auto 0;border-radius:10px;background:var(--panel2);overflow:hidden}.welcome-loader:after{content:"";display:block;height:100%;width:42%;background:var(--accent);border-radius:10px;animation:ldk-load 1.2s ease-in-out infinite alternate}@keyframes ldk-load{from{transform:translateX(-15%)}to{transform:translateX(155%)}}
 @media(max-width:850px){.settings-layout{grid-template-columns:1fr}.settings-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.settings-rail .settings-card{margin:0}}
 @media(max-width:560px){.settings-fields{grid-template-columns:1fr;gap:0}.settings-rail{grid-template-columns:1fr}.settings-widget-options{grid-template-columns:1fr}.settings-seal-row{align-items:flex-start;flex-direction:column}.settings-hero-mark{width:50px;height:50px}}
+
+
+/* LDK arrival sequence and Friday seal awakening */
+#lockScreen{opacity:1;transition:opacity .68s ease,visibility .68s ease}
+#lockScreen.pin-unlocking{opacity:0;visibility:hidden;pointer-events:none}
+#lockScreen.pin-unlocking .welcome-pin-card{animation:ldk-pin-lift .68s cubic-bezier(.2,.75,.25,1) both}
+@keyframes ldk-pin-lift{0%{transform:translateY(0) scale(1);filter:brightness(1)}45%{transform:translateY(-12px) scale(1.025);filter:brightness(1.22)}100%{transform:translateY(-30px) scale(.96);filter:brightness(.82)}}
+body.ldk-entering>header{animation:ldk-header-arrive .65s .12s both}
+body.ldk-entering>.layout{animation:ldk-dashboard-arrive .75s .08s cubic-bezier(.16,.8,.2,1) both}
+body.ldk-entering>footer{animation:ldk-footer-arrive .55s .22s both}
+@keyframes ldk-dashboard-arrive{from{opacity:0;transform:translateY(18px) scale(.992);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes ldk-header-arrive{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ldk-footer-arrive{from{opacity:0}to{opacity:1}}
+#sealModal .seal-dialog{transform-origin:50% 55%}
+#sealModal.seal-breaking .seal-dialog{animation:ldk-seal-awaken 1.05s cubic-bezier(.2,.8,.2,1) both}
+#sealModal.seal-breaking .seal-symbol{animation:ldk-seal-sigil 1.05s ease-in-out both}
+#sealModal.seal-breaking .seal-kicker{animation:ldk-seal-text .55s .12s both}
+#sealModal.seal-breaking .seal-dialog h2{animation:ldk-seal-title .8s .18s both}
+#sealModal.seal-breaking .seal-dialog p:not(.seal-kicker){animation:ldk-seal-text .65s .3s both}
+#sealModal.seal-breaking .seal-dialog .row{opacity:0;transition:opacity .2s}
+@keyframes ldk-seal-awaken{0%{transform:scale(1);filter:brightness(1);box-shadow:0 0 0 transparent}28%{transform:scale(1.035);filter:brightness(1.5);box-shadow:0 0 42px color-mix(in srgb,var(--accent) 55%,transparent)}58%{transform:scale(.985);filter:brightness(1.12)}100%{transform:scale(1.015);filter:brightness(1.28);box-shadow:0 0 28px color-mix(in srgb,var(--accent) 38%,transparent)}}
+@keyframes ldk-seal-sigil{0%{transform:rotate(0) scale(1);text-shadow:0 0 0 transparent}45%{transform:rotate(180deg) scale(1.7);text-shadow:0 0 22px var(--accent)}100%{transform:rotate(360deg) scale(1.15);text-shadow:0 0 12px var(--accent)}}
+@keyframes ldk-seal-text{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ldk-seal-title{0%{opacity:.4;letter-spacing:-.04em;transform:scale(.94)}65%{opacity:1;letter-spacing:.02em;transform:scale(1.035)}100%{letter-spacing:normal;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#lockScreen,.welcome-pin-card,#sealModal .seal-dialog,#sealModal .seal-symbol{animation:none!important;transition:none!important}body.ldk-entering>header,body.ldk-entering>.layout,body.ldk-entering>footer{animation:none!important}}
