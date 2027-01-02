@@ -338,7 +338,15 @@ async function confirmFridaySeal(){
   alert("The seal can only be broken on Friday.");
   return;
  }
- snapshot();data.fridayModeEnabled=false;$("sealModal").hidden=true;await saveChange();renderFridaySeal();
+ const modal=$("sealModal");
+ if(modal.classList.contains("seal-breaking"))return;
+ modal.classList.add("seal-breaking");
+ const accept=modal.querySelector(".danger");
+ if(accept)accept.disabled=true;
+ await new Promise(resolve=>setTimeout(resolve,1050));
+ snapshot();data.fridayModeEnabled=false;modal.hidden=true;modal.classList.remove("seal-breaking");
+ if(accept)accept.disabled=false;
+ await saveChange();renderFridaySeal();
 }
 function renderWidgets(){
  $("widgetOptions").innerHTML=Object.entries(data.widgets).map(([k,v])=>`<label><input style="width:auto" type="checkbox" data-widget-option="${k}" ${v?"checked":""}> ${k}</label>`).join("");
@@ -361,8 +369,13 @@ async function removePin(){
  snapshot();data.pin=null;await saveChange();
 }
 function unlock(){
- if($("unlockPin").value===data.pin){$("lockScreen").style.display="none";$("unlockPin").value="";$("lockError").textContent="";}
- else{$("lockError").textContent="That PIN doesn't match. Try again.";$("unlockPin").select();}
+ const screen=$("lockScreen");
+ if($("unlockPin").value===data.pin){
+  $("unlockPin").value="";$("lockError").textContent="";
+  screen.classList.add("pin-unlocking");
+  document.body.classList.add("ldk-entering");
+  setTimeout(()=>{screen.style.display="none";screen.classList.remove("pin-unlocking");document.body.classList.remove("ldk-entering");},720);
+ }else{$("lockError").textContent="That PIN doesn't match. Try again.";$("unlockPin").select();}
 }
 async function undo(){
  if(!undoData)return alert("Nothing to undo.");
